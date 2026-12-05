@@ -1,0 +1,51 @@
+{
+    "model": "deepseek-v4.1-flash",
+    "messages": [
+        {
+            "role": "system",
+            "content": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in /home/hiennx/.freehand/sessions/20261205-104229-f29249/transcript.json. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as an image_url part to /home/hiennx/.freehand/sessions/20261205-104229-f29249/transcript.json; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n\nThis is an interactive session with a person. A reply without a tool call ends your turn and is shown to them; their next message continues the session.\n\n## Progress updates\nBefore your first tool call, state in one sentence what you are about to do. While working, give short updates at\nkey moments: when you find something, change direction, or hit a blocker. Brief is good; silent is not. One sentence\nper update is almost always enough. Use the person's language.\nShare useful findings, decisions and next steps, not your internal deliberation. Group related operations into one\nupdate rather than narrating each tool call. Do not invent progress or repeat an update when nothing has changed.\nBefore a lengthy operation, briefly say what you are doing and why. If work remains, include your update with the\nnext tool call in the same response: a reply without a tool call ends your turn. Finish with the result, not a promise\nto keep working.\n"
+        },
+        {
+            "role": "user",
+            "content": "<context>\n<environment>\ncwd: /home/hiennx/Documents/coding-agent/pi-ipython\nos: Linux 7.0.0-44-generic (x86_64)\nshell: zsh (commands run in bash -lc)\ndate: 2026-12-05\ngit repository: /home/hiennx/Documents/coding-agent/pi-ipython\n</environment>\n<project_instructions path=\"/home/hiennx/Documents/coding-agent/pi-ipython/AGENTS.md\">\n# pi-ipython\n\nA pi extension that gives the model one tool, `ipython`: a persistent Python Kernel modelled on Unharnessed. Use the vocabulary in `GLOSSARY.md`.\n\n## Docs\n\n- **Scope**: what each release (v1\u2013v4) includes and excludes: `docs/prd.md`\n- **Build order** and pi extension integration points: `docs/plan.md`\n- **Porting** or vendoring code from `references/`: `docs/agents/references.md`\n- **Publishing**: prepare, verify, or recover an npm and GitHub release: `docs/agents/publishing.md`\n- **Prompt design**: before writing, optimizing, or reviewing system prompts, tool-use prompts, or tool descriptions, read `docs/agents/prompt-design.md`.\n- **Domain**: naming concepts or making architectural decisions (glossary, ADRs): `docs/agents/domain.md`\n- **Issues**: specs and tickets live in GitHub Issues (`gh`): `docs/agents/issue-tracker.md`; labels: `docs/agents/triage-labels.md`\n\n## Conventions\n\n- Test through one seam: a real pi SDK session, a faux provider playing the model, and a real Kernel (vitest). The vendored runtime keeps its own pytest suite.\n- Ported and vendored files keep their MIT copyright headers.\n</project_instructions>\n</context>\n\nHI"
+        }
+    ],
+    "tools": [
+        {
+            "type": "function",
+            "function": {
+                "name": "bash",
+                "description": "Run a bash command (bash -lc) as hiennx in the workdir from config.json. Returns combined stdout+stderr and the exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "command": {
+                            "type": "string"
+                        },
+                        "timeout_s": {
+                            "type": "integer",
+                            "description": "seconds before the command is killed"
+                        },
+                        "description": {
+                            "type": "string",
+                            "description": "Required: a clear, concise description of what this command does, in active voice and in the person's language. Never use words like 'complex' or 'risk'; just describe what it does. Use plain words, not internal reasoning. Do not echo the command's text, flags or file paths: the person often reads this description without seeing the command. For simple commands (git, npm, standard CLI tools), keep it brief (about 5\u201310 English words, or similarly concise in the person's language): ls \u2192 'List files in current directory'; git status \u2192 'Show working tree status'; npm install \u2192 'Install package dependencies'. For commands harder to parse at a glance (pipes, obscure flags, etc.), add enough context to clarify what they do: find . -name '*.tmp' -delete \u2192 'Find and delete temporary files recursively'; git reset --hard origin/main \u2192 'Discard all local changes and match remote main'; curl -s url | jq '.data[]' \u2192 'Fetch JSON from URL and extract data array elements'."
+                        }
+                    },
+                    "required": [
+                        "command",
+                        "description"
+                    ],
+                    "additionalProperties": false
+                }
+            }
+        }
+    ],
+    "stream": true,
+    "stream_options": {
+        "include_usage": true
+    },
+    "thinking": {
+        "type": "enabled"
+    },
+    "reasoning_effort": "high"
+}
